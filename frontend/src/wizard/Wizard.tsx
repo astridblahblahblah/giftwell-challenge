@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { StepIndicator } from './StepIndicator';
+import { CardStep } from './steps/CardStep';
 import { StepLayout } from './StepLayout';
 import { furthestReachableStep, initialState, STEPS, wizardReducer } from './state';
 import styles from './Wizard.module.css';
@@ -29,9 +30,17 @@ export function Wizard() {
         />
       ) : null}
 
-      <StepLayout title={STEPS.find((step) => step.id === state.step)?.label ?? 'Thank you'}>
-        <p>This step is on its way.</p>
-      </StepLayout>
+      {state.step === 'card' ? (
+        <CardStep
+          cardId={state.cardId}
+          initialValues={state.cardDraft}
+          onSaved={(card) => dispatch({ type: 'cardSaved', card })}
+        />
+      ) : (
+        <StepLayout title={STEPS.find((step) => step.id === state.step)?.label ?? 'Thank you'}>
+          <p>This step is on its way.</p>
+        </StepLayout>
+      )}
     </div>
   );
 }

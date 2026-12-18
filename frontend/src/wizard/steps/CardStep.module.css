@@ -1,0 +1,103 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.preview {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.designs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.design {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 2px solid var(--colour-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.design:has(input:checked) {
+  border-color: var(--colour-primary);
+  background: #f0fdfa;
+}
+
+.design:has(input:focus-visible) {
+  outline: 3px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+.design input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch {
+  width: 100%;
+  height: 2.5rem;
+  border-radius: 6px;
+}
+
+.confetti {
+  background: linear-gradient(135deg, #7c3aed, #db2777, #f59e0b);
+}
+
+.botanical {
+  background: linear-gradient(160deg, #1f4d3a, #8fbf9f);
+}
+
+.sunrise {
+  background: linear-gradient(180deg, #fde68a, #fb923c, #e11d48);
+}
+
+.minimal {
+  background: #f4f4f5;
+  border: 1px solid var(--colour-border);
+}
+
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--colour-danger);
+}
+
+@media (max-width: 640px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    position: static;
+    order: -1;
+  }
+
+  .designs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

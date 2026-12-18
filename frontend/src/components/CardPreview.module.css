@@ -1,0 +1,113 @@
+.card {
+  display: grid;
+  grid-template-rows: 9rem auto;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow);
+}
+
+.compact {
+  grid-template-rows: 5rem auto;
+  font-size: 0.875rem;
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+}
+
+.inside {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.greeting,
+.signoff {
+  margin: 0;
+  font-weight: 600;
+}
+
+.message {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Confetti: scattered dots over a bright wash */
+.confetti .art {
+  background:
+    radial-gradient(circle at 12% 30%, #fde047 0 6px, transparent 7px),
+    radial-gradient(circle at 28% 70%, #ffffff 0 5px, transparent 6px),
+    radial-gradient(circle at 45% 20%, #34d399 0 7px, transparent 8px),
+    radial-gradient(circle at 62% 65%, #fde047 0 4px, transparent 5px),
+    radial-gradient(circle at 78% 35%, #ffffff 0 6px, transparent 7px),
+    radial-gradient(circle at 90% 75%, #38bdf8 0 5px, transparent 6px),
+    linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #f59e0b 100%);
+}
+
+/* Botanical: overlapping leaves on deep green */
+.botanical .art {
+  background: linear-gradient(160deg, #1f4d3a 0%, #2f6f4f 55%, #8fbf9f 100%);
+}
+
+.botanical .art::before,
+.botanical .art::after {
+  content: '';
+  position: absolute;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 0 100% 0 100%;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.botanical .art::before {
+  right: 12%;
+  bottom: -2rem;
+  transform: rotate(-20deg);
+}
+
+.botanical .art::after {
+  right: 28%;
+  bottom: -3rem;
+  width: 5rem;
+  height: 5rem;
+  transform: rotate(35deg);
+  background: rgb(255 255 255 / 0.28);
+}
+
+/* Sunrise: sun over a warm horizon */
+.sunrise .art {
+  background: linear-gradient(180deg, #fde68a 0%, #fb923c 55%, #e11d48 100%);
+}
+
+.sunrise .art::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: #fff7ed;
+  box-shadow: 0 0 0 1rem rgb(255 247 237 / 0.35);
+  transform: translateX(-50%);
+}
+
+/* Minimal: quiet border and a single rule */
+.minimal .art {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+  border-bottom: 1px solid var(--colour-border);
+}
+
+.minimal .art::before {
+  content: '';
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  top: 50%;
+  height: 2px;
+  background: var(--colour-ink);
+}
