@@ -1,0 +1,109 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\Card\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Card\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DonationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Card\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Card\>\:\:\$recipient_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DonationController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Card\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Card\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DonationController.php
+
+		-
+			message: '#^Parameter \#1 \$card of class App\\Mail\\GiftCardMail constructor expects App\\Models\\Card, App\\Models\\Card\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Card\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/DonationController.php
+
+		-
+			message: '#^Cannot call method palette\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Mail/GiftCardMail.php
+
+		-
+			message: '#^Cannot access property \$name on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:donations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:getOrganisationNameAttribute\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:getTotalRaisedAttribute\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:organisation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:scopeActive\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Campaign\:\:scopeActive\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Method App\\Models\\Card\:\:donation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Card.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:campaign\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Donation\:\:card\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Donation.php
+
+		-
+			message: '#^Method App\\Models\\Organisation\:\:campaigns\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Organisation.php
+
+		-
+			message: '#^Offset int\<0, max\>\|null might not exist on list\<int\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: database/seeders/DonationSeeder.php
+
+		-
+			message: '#^Parameter \#1 \$items of method Database\\Seeders\\DonationSeeder\:\:pickWeighted\(\) expects list\<int\>, array\<mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: database/seeders/DonationSeeder.php
