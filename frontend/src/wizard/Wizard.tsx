@@ -3,6 +3,7 @@ import { StepIndicator } from './StepIndicator';
 import { CampaignStep } from './steps/CampaignStep';
 import { CardStep } from './steps/CardStep';
 import { DonationStep } from './steps/DonationStep';
+import { SummaryStep } from './steps/SummaryStep';
 import { StepLayout } from './StepLayout';
 import { furthestReachableStep, initialState, STEPS, wizardReducer } from './state';
 import styles from './Wizard.module.css';
@@ -50,6 +51,18 @@ export function Wizard() {
           initialValues={state.donation}
           onBack={() => dispatch({ type: 'back' })}
           onChosen={(donation) => dispatch({ type: 'donationChosen', donation })}
+        />
+      ) : state.step === 'summary' &&
+        state.cardId !== null &&
+        state.campaign &&
+        state.donation.amount !== null ? (
+        <SummaryStep
+          cardId={state.cardId}
+          campaign={state.campaign}
+          donation={{ ...state.donation, amount: state.donation.amount }}
+          onBack={() => dispatch({ type: 'back' })}
+          onEdit={(step) => dispatch({ type: 'goTo', step })}
+          onPaid={(donation) => dispatch({ type: 'paid', donation })}
         />
       ) : (
         <StepLayout title={STEPS.find((step) => step.id === state.step)?.label ?? 'Thank you'}>
