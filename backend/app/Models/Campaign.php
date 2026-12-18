@@ -55,7 +55,7 @@ class Campaign extends Model
 
     public function getTotalRaisedAttribute()
     {
-        return $this->donations->sum('amount');
+        return $this->donations()->pluck('amount')->sum();
     }
 
     public function getOrganisationNameAttribute()
