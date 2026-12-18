@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('payment_method', 64);
             $table->json('metadata');
             $table->unsignedInteger('created');
+            $table->timestamp('recorded_at', 6)->index();
         });
 
         Schema::create('stripe_faker_idempotency_keys', function (Blueprint $table) {
@@ -31,6 +32,7 @@ return new class extends Migration
             $table->string('type', 64);
             $table->json('data');
             $table->unsignedInteger('created');
+            $table->timestamp('recorded_at', 6)->index();
             $table->timestamp('delivered_at')->nullable()->index();
         });
     }

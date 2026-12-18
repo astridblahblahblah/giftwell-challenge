@@ -2,6 +2,7 @@
 
 namespace Giftwell\StripeFaker;
 
+use Giftwell\StripeFaker\Service\PaymentIntentService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
@@ -15,9 +16,12 @@ class StripeFakerServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/stripe-faker.php', 'stripe-faker');
 
+        $this->app->singleton(Ledger::class, fn (): Ledger => new Ledger($this->connection()));
+
         $this->app->singleton(StripeFakerClient::class, function (Application $app): StripeFakerClient {
             return new StripeFakerClient(
                 apiKey: $this->configString('stripe-faker.secret'),
+                paymentIntents: new PaymentIntentService($app->make(Ledger::class)),
             );
         });
     }

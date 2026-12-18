@@ -1,6 +1,7 @@
 <?php
 
 use Giftwell\StripeFaker\Exception\AuthenticationException;
+use Giftwell\StripeFaker\Service\PaymentIntentService;
 use Giftwell\StripeFaker\StripeFakerClient;
 
 it('is bound as a singleton in the container', function () {
@@ -10,7 +11,7 @@ it('is bound as a singleton in the container', function () {
 });
 
 it('rejects live or malformed keys', function (string $key) {
-    new StripeFakerClient($key);
+    new StripeFakerClient($key, app(PaymentIntentService::class));
 })->with(['sk_live_123', 'pk_test_123', ''])->throws(AuthenticationException::class);
 
 it('creates its tables', function () {
