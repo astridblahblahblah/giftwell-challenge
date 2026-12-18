@@ -1,0 +1,14 @@
+.wizard {
+  padding: var(--space-8);
+  border-radius: var(--radius);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 600px) {
+  .wizard {
+    padding: var(--space-4);
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

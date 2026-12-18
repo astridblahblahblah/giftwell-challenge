@@ -1,0 +1,37 @@
+import { useEffect, useReducer, useRef } from 'react';
+import { StepIndicator } from './StepIndicator';
+import { StepLayout } from './StepLayout';
+import { furthestReachableStep, initialState, STEPS, wizardReducer } from './state';
+import styles from './Wizard.module.css';
+
+export function Wizard() {
+  const [state, dispatch] = useReducer(wizardReducer, initialState);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const hasMounted = useRef(false);
+
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
+
+    containerRef.current?.querySelector<HTMLElement>('[data-step-heading]')?.focus();
+    window.scrollTo({ top: 0 });
+  }, [state.step]);
+
+  return (
+    <div className={styles.wizard} ref={containerRef}>
+      {state.step !== 'success' ? (
+        <StepIndicator
+          current={state.step}
+          furthest={furthestReachableStep(state)}
+          onSelect={(step) => dispatch({ type: 'goTo', step })}
+        />
+      ) : null}
+
+      <StepLayout title={STEPS.find((step) => step.id === state.step)?.label ?? 'Thank you'}>
+        <p>This step is on its way.</p>
+      </StepLayout>
+    </div>
+  );
+}

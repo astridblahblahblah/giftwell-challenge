@@ -1,0 +1,43 @@
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+.header {
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  text-align: center;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--colour-primary);
+}
+
+.tagline {
+  margin: var(--space-1) 0 0;
+  color: var(--colour-ink-muted);
+}
+
+.main {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-8);
+}
+
+.footer {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--colour-ink-muted);
+}
+
+@media (max-width: 600px) {
+  .main {
+    padding: 0;
+  }
+}
