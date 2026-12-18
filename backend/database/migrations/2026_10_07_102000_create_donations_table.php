@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('donations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('campaign_id')->constrained();
-            $table->foreignId('card_id')->constrained();
+            $table->foreignId('card_id')->nullable()->constrained();
             $table->string('donor_name');
             $table->string('donor_email');
             $table->double('amount');
