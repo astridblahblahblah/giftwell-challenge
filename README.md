@@ -1,3 +1,7 @@
+# Code Challenge
+
+The instructions for this code challenge can be found in [CHALLENGE.md](CHALLENGE.md)
+
 # Giftwell
 
 Donate to a cause on someone's behalf and send them a greeting card about it.
