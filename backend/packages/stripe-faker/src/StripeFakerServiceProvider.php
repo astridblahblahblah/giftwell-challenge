@@ -2,6 +2,8 @@
 
 namespace Giftwell\StripeFaker;
 
+use Giftwell\StripeFaker\Console\ListChargesCommand;
+use Giftwell\StripeFaker\Console\SendWebhooksCommand;
 use Giftwell\StripeFaker\Service\PaymentIntentService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
@@ -36,6 +38,11 @@ class StripeFakerServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         if ($this->app->runningInConsole()) {
+            $this->commands([
+                ListChargesCommand::class,
+                SendWebhooksCommand::class,
+            ]);
+
             $this->publishes([
                 __DIR__.'/../config/stripe-faker.php' => config_path('stripe-faker.php'),
             ], 'stripe-faker-config');
