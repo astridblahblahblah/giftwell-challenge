@@ -1,3 +1,4 @@
+// TODO: make currency configurable per campaign if we launch outside Australia.
 export const CURRENCY = 'AUD';
 
 export const PRESET_AMOUNTS = [10, 25, 50, 100] as const;

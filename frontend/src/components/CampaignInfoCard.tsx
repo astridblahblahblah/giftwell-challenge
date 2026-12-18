@@ -11,6 +11,7 @@ export function CampaignInfoCard({ campaign }: CampaignInfoCardProps) {
   const percent = percentOfGoal(campaign.total_raised, campaign.goal_amount);
   const organiser = campaign.organisation?.name ?? campaign.organisation_name;
 
+  // TODO: show the campaign's hero image once organisations can upload one.
   return (
     <article className={styles.card} style={{ borderTopColor: campaign.accent_colour }}>
       <header>
