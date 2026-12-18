@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\CardController;
 use App\Http\Controllers\Api\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,3 +9,7 @@ Route::get('/health', HealthController::class)->name('health');
 
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
 Route::get('/campaigns/{campaign:slug}', [CampaignController::class, 'show'])->name('campaigns.show');
+
+Route::post('/cards', [CardController::class, 'store'])->name('cards.store');
+Route::get('/cards/{card}', [CardController::class, 'show'])->name('cards.show');
+Route::patch('/cards/{card}', [CardController::class, 'update'])->name('cards.update');
