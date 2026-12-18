@@ -5,13 +5,16 @@ namespace Giftwell\StripeFaker\Service;
 use Giftwell\StripeFaker\Exception\ApiConnectionException;
 use Giftwell\StripeFaker\Exception\ApiErrorException;
 use Giftwell\StripeFaker\Exception\CardException;
+use Giftwell\StripeFaker\Exception\IdempotencyException;
 use Giftwell\StripeFaker\Exception\InvalidRequestException;
+use Giftwell\StripeFaker\IdempotencyStore;
 use Giftwell\StripeFaker\Ledger;
 use Giftwell\StripeFaker\PaymentIntent;
 use Giftwell\StripeFaker\TestPaymentMethod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Mirrors \Stripe\Service\PaymentIntentService.
@@ -26,8 +29,11 @@ final class PaymentIntentService
 
     private const METADATA_VALUE_MAX_LENGTH = 500;
 
+    private const IDEMPOTENCY_KEY_MAX_LENGTH = 255;
+
     public function __construct(
         private readonly Ledger $ledger,
+        private readonly IdempotencyStore $idempotency,
     ) {}
 
     /**
@@ -38,20 +44,45 @@ final class PaymentIntentService
      *
      * @throws CardException when the card is declined
      * @throws InvalidRequestException when the parameters are invalid
+     * @throws IdempotencyException when the idempotency key is reused with different parameters, or is in use
      * @throws ApiConnectionException when the connection drops; the charge may have succeeded
      * @throws ApiErrorException for any other API failure
      */
     public function create(array $params, array $opts = []): PaymentIntent
     {
         [$amount, $currency, $method, $metadata] = $this->validateCreate($params);
+        $key = $this->idempotencyKey($opts);
 
-        return $this->charge($amount, $currency, $method, $metadata);
+        if ($key === null) {
+            return $this->respond($this->process($amount, $currency, $method, $metadata), $method);
+        }
+
+        $requestHash = hash('sha256', Ledger::encode([$amount, $currency, $method->value, $metadata]));
+        $stored = $this->idempotency->claim($key, $requestHash);
+
+        if ($stored !== null) {
+            return $this->replay(PaymentIntent::fromArray($stored));
+        }
+
+        try {
+            $intent = $this->process($amount, $currency, $method, $metadata);
+        } catch (Throwable $e) {
+            $this->idempotency->release($key);
+
+            throw $e;
+        }
+
+        $this->idempotency->complete($key, $intent->toArray());
+
+        return $this->respond($intent, $method);
     }
 
     /**
+     * Record the payment intent on "Stripe's side".
+     *
      * @param  array<string, string>  $metadata
      */
-    private function charge(int $amount, string $currency, TestPaymentMethod $method, array $metadata): PaymentIntent
+    private function process(int $amount, string $currency, TestPaymentMethod $method, array $metadata): PaymentIntent
     {
         if ($method === TestPaymentMethod::ServerError) {
             throw new ApiErrorException('An unknown error occurred while processing your request.', 500, 'api_error');
@@ -75,10 +106,14 @@ final class PaymentIntentService
 
         $this->ledger->recordPaymentIntent($intent);
 
-        if ($method === TestPaymentMethod::ChargeDeclined) {
-            throw new CardException('Your card was declined.', 'generic_decline', $intent->id);
-        }
+        return $intent;
+    }
 
+    /**
+     * Deliver the outcome of a freshly processed request to the caller.
+     */
+    private function respond(PaymentIntent $intent, TestPaymentMethod $method): PaymentIntent
+    {
         if ($method === TestPaymentMethod::TimeoutAfterCharge) {
             Sleep::for(self::TIMEOUT_AFTER_CHARGE_MS)->milliseconds();
 
@@ -87,7 +122,37 @@ final class PaymentIntentService
             );
         }
 
+        return $this->replay($intent);
+    }
+
+    /**
+     * Return a stored result exactly as it was first produced.
+     */
+    private function replay(PaymentIntent $intent): PaymentIntent
+    {
+        if ($intent->status === PaymentIntent::STATUS_REQUIRES_PAYMENT_METHOD) {
+            throw new CardException('Your card was declined.', 'generic_decline', $intent->id);
+        }
+
         return $intent;
+    }
+
+    /**
+     * @param  array<string, mixed>  $opts
+     */
+    private function idempotencyKey(array $opts): ?string
+    {
+        $key = $opts['idempotency_key'] ?? null;
+
+        if ($key === null) {
+            return null;
+        }
+
+        if (! is_string($key) || $key === '' || strlen($key) > self::IDEMPOTENCY_KEY_MAX_LENGTH) {
+            throw new InvalidRequestException('Invalid idempotency key: must be a non-empty string of at most 255 characters.', 'idempotency_key');
+        }
+
+        return $key;
     }
 
     /**

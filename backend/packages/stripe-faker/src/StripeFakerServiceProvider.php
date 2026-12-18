@@ -18,10 +18,15 @@ class StripeFakerServiceProvider extends ServiceProvider
 
         $this->app->singleton(Ledger::class, fn (): Ledger => new Ledger($this->connection()));
 
+        $this->app->singleton(
+            IdempotencyStore::class,
+            fn (Application $app): IdempotencyStore => new IdempotencyStore($app->make(Ledger::class)->connection()),
+        );
+
         $this->app->singleton(StripeFakerClient::class, function (Application $app): StripeFakerClient {
             return new StripeFakerClient(
                 apiKey: $this->configString('stripe-faker.secret'),
-                paymentIntents: new PaymentIntentService($app->make(Ledger::class)),
+                paymentIntents: $app->make(PaymentIntentService::class),
             );
         });
     }
