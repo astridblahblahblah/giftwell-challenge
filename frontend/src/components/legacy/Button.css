@@ -1,0 +1,99 @@
+.gw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.gw-btn:disabled,
+.gw-btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gw-btn--sm {
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+.gw-btn--md {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+}
+
+.gw-btn--lg {
+  padding: 1rem 1.75rem;
+  font-size: 1.125rem;
+}
+
+.gw-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.gw-btn--primary {
+  background: var(--colour-primary, #0f766e);
+  color: var(--colour-primary-ink, #fff);
+}
+
+.gw-btn--primary:hover:not(:disabled) {
+  background: var(--colour-primary-hover, #115e59);
+}
+
+.gw-btn--secondary {
+  background: transparent;
+  border-color: var(--colour-border, #d6d3d1);
+  color: var(--colour-ink, #1c1917);
+}
+
+.gw-btn--secondary:hover:not(:disabled) {
+  border-color: var(--colour-ink-muted, #57534e);
+}
+
+.gw-btn--ghost {
+  background: transparent;
+  color: var(--colour-ink, #1c1917);
+}
+
+.gw-btn--danger {
+  background: var(--colour-danger, #b91c1c);
+  color: #fff;
+}
+
+.gw-btn--link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--colour-primary, #0f766e);
+  text-decoration: underline;
+}
+
+.gw-btn--loading {
+  cursor: progress;
+}
+
+.gw-btn__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gw-btn-spin 700ms linear infinite;
+}
+
+@keyframes gw-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
