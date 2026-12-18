@@ -85,7 +85,7 @@ class DonationSeeder extends Seeder
         return [
             'campaign_id' => $campaignId,
             'card_id' => null,
-            'donor_name' => $this->faker->name(),
+            'donor_name' => $this->faker->firstName().' '.$this->faker->lastName(),
             'donor_email' => $this->faker->safeEmail(),
             'amount' => $amount,
             'tip_amount' => $tip,
