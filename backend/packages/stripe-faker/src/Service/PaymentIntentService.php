@@ -2,6 +2,7 @@
 
 namespace Giftwell\StripeFaker\Service;
 
+use Giftwell\StripeFaker\Event;
 use Giftwell\StripeFaker\Exception\ApiConnectionException;
 use Giftwell\StripeFaker\Exception\ApiErrorException;
 use Giftwell\StripeFaker\Exception\CardException;
@@ -124,7 +125,7 @@ final class PaymentIntentService
     }
 
     /**
-     * Record the payment intent on "Stripe's side".
+     * Record the payment intent and its event on "Stripe's side".
      *
      * @param  array<string, string>  $metadata
      */
@@ -151,6 +152,12 @@ final class PaymentIntentService
         );
 
         $this->ledger->recordPaymentIntent($intent);
+        $this->ledger->recordEvent(new Event(
+            id: 'evt_'.Str::random(24),
+            type: $intent->succeeded() ? Event::PAYMENT_INTENT_SUCCEEDED : Event::PAYMENT_INTENT_PAYMENT_FAILED,
+            data: ['object' => $intent->toArray()],
+            created: $intent->created,
+        ));
 
         return $intent;
     }

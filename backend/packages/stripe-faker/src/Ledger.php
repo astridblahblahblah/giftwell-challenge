@@ -9,7 +9,8 @@ use JsonException;
 use stdClass;
 
 /**
- * Storage for "Stripe's side": every payment intent the simulator has created.
+ * Storage for "Stripe's side": every payment intent the simulator has created
+ * and the events it has emitted about them.
  *
  * @internal
  */
@@ -69,6 +70,41 @@ final class Ledger
         return $this->paymentIntents(PaymentIntent::STATUS_SUCCEEDED);
     }
 
+    public function recordEvent(Event $event): void
+    {
+        $this->eventsTable()->insert([
+            'id' => $event->id,
+            'type' => $event->type,
+            'data' => self::encode($event->data),
+            'created' => $event->created,
+            'recorded_at' => self::preciseNow(),
+            'delivered_at' => null,
+        ]);
+    }
+
+    /**
+     * @return list<Event>
+     */
+    public function events(bool $undeliveredOnly = false): array
+    {
+        $rows = $this->eventsTable()
+            ->when($undeliveredOnly, fn (Builder $query) => $query->whereNull('delivered_at'))
+            ->orderBy('recorded_at')
+            ->get();
+
+        return array_values($rows->map(fn (stdClass $row): Event => Event::fromArray([
+            'id' => $row->id,
+            'type' => $row->type,
+            'created' => (int) $row->created,
+            'data' => self::decode($row->data),
+        ]))->all());
+    }
+
+    public function markEventDelivered(string $id): void
+    {
+        $this->eventsTable()->where('id', $id)->update(['delivered_at' => Carbon::now()]);
+    }
+
     /**
      * @throws JsonException
      */
@@ -97,6 +133,11 @@ final class Ledger
     private function paymentIntentsTable(): Builder
     {
         return $this->connection->table('stripe_faker_payment_intents');
+    }
+
+    private function eventsTable(): Builder
+    {
+        return $this->connection->table('stripe_faker_events');
     }
 
     private static function hydrate(stdClass $row): PaymentIntent
