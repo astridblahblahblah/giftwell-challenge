@@ -1,0 +1,13 @@
+.track {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7e5e4;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--colour-primary);
+  transition: width 300ms ease;
+}

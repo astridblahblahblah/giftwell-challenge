@@ -1,0 +1,40 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--colour-border);
+  border-top: 6px solid var(--colour-primary);
+  border-radius: var(--radius);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.organiser {
+  margin: var(--space-1) 0 0;
+  color: var(--colour-ink-muted);
+}
+
+.summary {
+  margin: 0;
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.percent {
+  margin-left: auto;
+  font-weight: 600;
+}
