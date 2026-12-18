@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "03fbce98c0b0f28fff6af3157a9366c8",
+    "content-hash": "163ebd0c3ff3e6f66fe9920461f5a129",
     "packages": [
         {
             "name": "brick/math",
@@ -584,11 +584,11 @@
         },
         {
             "name": "giftwell/stripe-faker",
-            "version": "dev-main",
+            "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/stripe-faker",
-                "reference": "72f76536ad4f96d5312d9479c45ea39fe853d8e7"
+                "reference": "c8a0a3bf67f31a678cb0acefcbc43dae040bd104"
             },
             "require": {
                 "illuminate/console": "^12.0",
@@ -9572,9 +9572,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "giftwell/stripe-faker": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

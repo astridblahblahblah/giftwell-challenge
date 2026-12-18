@@ -9,7 +9,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "giftwell/stripe-faker": "@dev",
+        "giftwell/stripe-faker": "^1.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1"
     },
@@ -67,6 +67,12 @@
         ],
         "analyse": [
             "phpstan analyse --memory-limit=1G"
+        ],
+        "setup:sqlite": [
+            "@php -r \"file_exists('.env') || copy('.env.sqlite.example', '.env');\"",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan key:generate --ansi",
+            "@php artisan migrate --seed --force"
         ]
     },
     "extra": {

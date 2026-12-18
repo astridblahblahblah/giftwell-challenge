@@ -1,6 +1,7 @@
 {
     "name": "giftwell/stripe-faker",
     "description": "A local simulator for the parts of the Stripe API that Giftwell uses.",
+    "version": "1.0.0",
     "type": "library",
     "license": "proprietary",
     "require": {
