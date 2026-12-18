@@ -10,6 +10,8 @@ use Giftwell\StripeFaker\Exception\InvalidRequestException;
 use Giftwell\StripeFaker\IdempotencyStore;
 use Giftwell\StripeFaker\Ledger;
 use Giftwell\StripeFaker\PaymentIntent;
+use Giftwell\StripeFaker\SearchQuery;
+use Giftwell\StripeFaker\SearchResult;
 use Giftwell\StripeFaker\TestPaymentMethod;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
@@ -30,6 +32,10 @@ final class PaymentIntentService
     private const METADATA_VALUE_MAX_LENGTH = 500;
 
     private const IDEMPOTENCY_KEY_MAX_LENGTH = 255;
+
+    private const SEARCH_DEFAULT_LIMIT = 10;
+
+    private const SEARCH_MAX_LIMIT = 100;
 
     public function __construct(
         private readonly Ledger $ledger,
@@ -75,6 +81,46 @@ final class PaymentIntentService
         $this->idempotency->complete($key, $intent->toArray());
 
         return $this->respond($intent, $method);
+    }
+
+    /**
+     * @throws InvalidRequestException when no payment intent has this id
+     */
+    public function retrieve(string $id): PaymentIntent
+    {
+        return $this->ledger->findPaymentIntent($id)
+            ?? throw new InvalidRequestException("No such payment_intent: '{$id}'", 'id', 'resource_missing', 404);
+    }
+
+    /**
+     * Search payment intents, newest first.
+     *
+     * @param  array<string, mixed>  $params  query (e.g. "metadata['card_id']:'42'"), limit (1-100, default 10)
+     *
+     * @throws InvalidRequestException when the query is invalid
+     */
+    public function search(array $params): SearchResult
+    {
+        $query = $params['query'] ?? null;
+
+        if (! is_string($query)) {
+            throw new InvalidRequestException('Missing required param: query.', 'query');
+        }
+
+        $limit = $params['limit'] ?? self::SEARCH_DEFAULT_LIMIT;
+
+        if (! is_int($limit) || $limit < 1 || $limit > self::SEARCH_MAX_LIMIT) {
+            throw new InvalidRequestException('Invalid limit: must be an integer between 1 and 100.', 'limit');
+        }
+
+        $parsed = SearchQuery::parse($query);
+
+        $matches = array_values(array_filter(
+            array_reverse($this->ledger->paymentIntents()),
+            $parsed->matches(...),
+        ));
+
+        return new SearchResult(array_slice($matches, 0, $limit), count($matches) > $limit);
     }
 
     /**

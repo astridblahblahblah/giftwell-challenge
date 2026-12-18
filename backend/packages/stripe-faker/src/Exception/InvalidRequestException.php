@@ -11,8 +11,9 @@ class InvalidRequestException extends ApiErrorException
         string $message,
         private readonly ?string $param = null,
         ?string $stripeCode = 'parameter_invalid',
+        int $httpStatus = 400,
     ) {
-        parent::__construct($message, 400, $stripeCode);
+        parent::__construct($message, $httpStatus, $stripeCode);
     }
 
     public function getParam(): ?string
