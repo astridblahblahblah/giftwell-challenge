@@ -7,4 +7,5 @@ parameters:
         - app
         - database
         - routes
+        - packages/stripe-faker/src
     tmpDir: storage/framework/cache/phpstan

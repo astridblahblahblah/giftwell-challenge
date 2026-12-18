@@ -1,0 +1,26 @@
+{
+    "name": "giftwell/stripe-faker",
+    "description": "A local simulator for the parts of the Stripe API that Giftwell uses.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "illuminate/console": "^12.0",
+        "illuminate/database": "^12.0",
+        "illuminate/http": "^12.0",
+        "illuminate/support": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Giftwell\\StripeFaker\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Giftwell\\StripeFaker\\StripeFakerServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}

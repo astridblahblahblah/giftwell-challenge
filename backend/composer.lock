@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "881d2e6b59ba22b8856f77b96be8cb69",
+    "content-hash": "03fbce98c0b0f28fff6af3157a9366c8",
     "packages": [
         {
             "name": "brick/math",
@@ -581,6 +581,43 @@
                 }
             ],
             "time": "2025-12-03T09:33:47+00:00"
+        },
+        {
+            "name": "giftwell/stripe-faker",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/stripe-faker",
+                "reference": "72f76536ad4f96d5312d9479c45ea39fe853d8e7"
+            },
+            "require": {
+                "illuminate/console": "^12.0",
+                "illuminate/database": "^12.0",
+                "illuminate/http": "^12.0",
+                "illuminate/support": "^12.0",
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Giftwell\\StripeFaker\\StripeFakerServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Giftwell\\StripeFaker\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "A local simulator for the parts of the Stripe API that Giftwell uses.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "graham-campbell/result-type",
@@ -9535,7 +9572,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "giftwell/stripe-faker": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
