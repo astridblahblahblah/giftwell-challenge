@@ -4,6 +4,8 @@ Dear {{ $card->recipient_name }},
 
 {!! $card->message !!}
 
+View your card online: {{ $card->shareUrl() }}
+
 About the campaign
 {{ $campaign->title }}, by {{ $campaign->organisation_name }}
 {{ $campaign->summary }}

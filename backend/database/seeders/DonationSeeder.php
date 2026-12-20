@@ -113,6 +113,7 @@ class DonationSeeder extends Seeder
             $createdAt = $donation->created_at ?? $this->now->subDays($this->faker->numberBetween(0, 30));
 
             $cardId = DB::table('cards')->insertGetId([
+                'share_token' => Str::random(40),
                 'recipient_name' => $this->faker->firstName(),
                 'recipient_email' => $this->faker->safeEmail(),
                 'design' => $this->faker->randomElement(CardDesign::cases())->value,

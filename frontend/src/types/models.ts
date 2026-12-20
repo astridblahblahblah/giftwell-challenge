@@ -83,3 +83,13 @@ export interface DonationInput {
   donor_email: string;
   payment_method: string;
 }
+
+/** The public view of a card, from its share link. Only what the card shows. */
+export interface SharedCard {
+  recipient_name: string;
+  sender_name: string;
+  design: CardDesign;
+  message: string;
+  sent_at: Timestamp | null;
+  campaign: Pick<Campaign, 'slug' | 'title' | 'summary' | 'organisation_name' | 'accent_colour'>;
+}

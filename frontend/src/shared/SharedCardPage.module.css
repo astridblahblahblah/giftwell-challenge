@@ -1,0 +1,16 @@
+.card {
+  display: flex;
+  justify-content: center;
+}
+
+.campaign h3 {
+  margin: 0;
+}
+
+.campaign p {
+  margin: var(--space-1) 0 0;
+}
+
+.muted {
+  color: var(--colour-ink-muted);
+}
