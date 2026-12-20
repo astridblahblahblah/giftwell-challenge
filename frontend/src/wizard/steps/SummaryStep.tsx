@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { getCard } from '../../api/cards';
 import { createDonation } from '../../api/donations';
@@ -40,11 +40,17 @@ export function SummaryStep({
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [lastPayload, setLastPayload] = useState<DonationInput | null>(null);
+  // The Pay button stays clickable while it spins (so screen readers keep focus on it),
+  // so guard here: only one payment request may be in flight at a time.
+  const inFlight = useRef(false);
 
   const tip = calculateTip(donation.amount, donation.tipPercentage);
   const total = calculateTotal(donation.amount, tip);
 
   async function submit(payload: DonationInput) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+
     setLastPayload(payload);
     setPaying(true);
     setPayError(null);
@@ -58,6 +64,7 @@ export function SummaryStep({
           : 'Your payment didn’t go through. Please try again.',
       );
     } finally {
+      inFlight.current = false;
       setPaying(false);
     }
   }
@@ -166,6 +173,7 @@ export function SummaryStep({
           size="lg"
           block
           isLoading={paying}
+          aria-disabled={paying || undefined}
           loadingText="Processing payment…"
           preventDoubleClick
           onClick={pay}
