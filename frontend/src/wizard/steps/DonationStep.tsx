@@ -59,7 +59,7 @@ export function DonationStep({ campaign, initialValues, onBack, onChosen }: Dona
       next.amount = `Enter an amount between ${formatMoneyShort(MIN_DONATION)} and ${formatMoneyShort(MAX_DONATION)}.`;
     }
     if (!donorName.trim()) next.donorName = 'Enter your name.';
-    if (!isEmail(donorEmail)) next.donorEmail = 'Enter a valid email address for your receipt.';
+    if (!isEmail(donorEmail)) next.donorEmail = 'Enter a valid email address.';
 
     return next;
   }
@@ -180,7 +180,7 @@ export function DonationStep({ campaign, initialValues, onBack, onChosen }: Dona
           label="Your email"
           type="email"
           autoComplete="email"
-          hint="We’ll send your receipt here."
+          hint="We’ll only use this to contact you about your donation."
           value={donorEmail}
           onChange={(event) => setDonorEmail(event.target.value)}
           error={errors.donorEmail}
