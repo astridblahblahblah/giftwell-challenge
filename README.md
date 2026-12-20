@@ -161,7 +161,7 @@ Without Docker, run the same things directly: `php artisan test`, `vendor/bin/pi
 
 ## Architecture
 
-**API.** A small JSON API in `backend/routes/api.php`, with controllers in `app/Http/Controllers/Api`. Campaigns are read-only and loaded for the campaign dropdown and info card. Cards are created at step 1 and updated if the donor goes back. `POST /api/donations` charges the donor, records the donation, links it to the card and sends the card email. Related models can be requested with `?include=` (for example `?include=organisation`).
+**API.** A small JSON API in `backend/routes/api.php`, with controllers in `app/Http/Controllers/Api`. Campaigns are read-only and loaded for the campaign dropdown and info card. Cards are created at step 1 and updated if the donor goes back. `POST /api/donations` records a pending donation, charges the donor (one paid donation per card, with a Stripe idempotency key), marks it paid and links it to the card. The card email is sent by a queued job (`App\Jobs\SendGiftCard`), so the `queue` worker must be running. `POST /api/webhooks/stripe` settles any donation checkout couldn't confirm; run `make webhooks` to deliver StripeFaker's events locally. `GET /api/shared-cards/{token}` serves the public card page at `/cards/{token}`, linked from the card email. Related models can be requested with `?include=` (for example `?include=organisation`).
 
 **Wizard.** The frontend is a single-page React app. `src/wizard/Wizard.tsx` holds the wizard state in a reducer (`src/wizard/state.ts`), and each step is its own component in `src/wizard/steps`. API calls go through a typed fetch wrapper in `src/api`. Money helpers (formatting, tip and total) live in `src/lib/money.ts`.
 
