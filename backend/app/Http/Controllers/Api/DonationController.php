@@ -4,16 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\DonationStatus;
 use App\Http\Controllers\Controller;
-use App\Mail\GiftCardMail;
 use App\Models\Card;
 use App\Models\Donation;
+use Giftwell\StripeFaker\Exception\ApiConnectionException;
+use Giftwell\StripeFaker\Exception\ApiErrorException;
 use Giftwell\StripeFaker\Exception\CardException;
 use Giftwell\StripeFaker\Exception\IdempotencyException;
+use Giftwell\StripeFaker\PaymentIntent;
 use Giftwell\StripeFaker\StripeFakerClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class DonationController extends Controller
 {
@@ -65,6 +67,24 @@ class DonationController extends Controller
             return $this->alreadyPaid($request, $paid);
         }
 
+        // Record the donation before charging, so a charge is never left without one.
+        // Earlier attempts for this card (declined, or interrupted) reuse the same row.
+        $donation = Donation::query()
+            ->where('card_id', $card->id)
+            ->latest('id')
+            ->first() ?? new Donation;
+
+        // An interrupted earlier attempt may have gone through. Check before charging
+        // again, especially as the donor may now be using another payment method.
+        if ($donation->exists && $this->settleFromStripe($donation)) {
+            return response()->json($donation->fresh(), 201);
+        }
+
+        $donation->fill($request->except('payment_method') + [
+            'status' => DonationStatus::Pending,
+            'stripe_payment_intent_id' => null,
+        ])->save();
+
         $params = [
             'amount' => (int) ($request->input('total') * 100),
             'currency' => 'aud',
@@ -73,32 +93,76 @@ class DonationController extends Controller
             'metadata' => [
                 'card_id' => $card->id,
                 'campaign_id' => $request->input('campaign_id'),
+                'donation_id' => $donation->id,
             ],
         ];
 
         try {
-            $intent = $this->stripe->paymentIntents->create($params, [
-                'idempotency_key' => $this->idempotencyKey($params),
-            ]);
+            $intent = $this->charge($params);
         } catch (CardException $e) {
+            $donation->update(['status' => DonationStatus::Failed]);
+
             return response()->json(['message' => 'Your card was declined.'], 422);
         } catch (IdempotencyException $e) {
             return $this->paymentInProgress();
+        } catch (ApiConnectionException $e) {
+            // We can't tell whether Stripe took the payment. The donation stays pending
+            // and the payment_intent webhook settles it either way.
+            Log::warning('Stripe outcome unknown; donation left pending', ['donation_id' => $donation->id]);
+
+            return response()->json($donation->fresh(), 202);
+        } catch (ApiErrorException $e) {
+            // Stripe failed before charging, so the donor can safely try again.
+            $donation->update(['status' => DonationStatus::Failed]);
+            report($e);
+
+            return response()->json([
+                'message' => 'We couldn’t reach our payment provider, and you haven’t been charged. Please try again.',
+            ], 502);
         }
 
-        $donation = Donation::firstOrCreate(
-            ['stripe_payment_intent_id' => $intent->id],
-            $request->except('payment_method') + ['status' => 'paid'],
-        );
+        $donation->markPaid($intent->id);
 
-        $card->update([
-            'donation_id' => $donation->id,
-            'sent_at' => now(),
-        ]);
+        return response()->json($donation->fresh(), 201);
+    }
 
-        Mail::to($card->recipient_email)->send(new GiftCardMail($card, $donation));
+    /**
+     * Create the payment intent. If the connection drops, retry once with the same
+     * idempotency key: Stripe returns the original result rather than charging again.
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function charge(array $params): PaymentIntent
+    {
+        $opts = ['idempotency_key' => $this->idempotencyKey($params)];
 
-        return response()->json($donation, 201);
+        try {
+            return $this->stripe->paymentIntents->create($params, $opts);
+        } catch (ApiConnectionException $e) {
+            return $this->stripe->paymentIntents->create($params, $opts);
+        }
+    }
+
+    /**
+     * If Stripe already has a successful payment for this donation, record it.
+     *
+     * Note: real Stripe's search index can lag by up to a minute; the webhook covers
+     * anything this misses.
+     */
+    private function settleFromStripe(Donation $donation): bool
+    {
+        $found = $this->stripe->paymentIntents->search([
+            'query' => "metadata['donation_id']:'{$donation->id}' AND status:'succeeded'",
+            'limit' => 1,
+        ])->data[0] ?? null;
+
+        if ($found === null) {
+            return false;
+        }
+
+        $donation->markPaid($found->id);
+
+        return true;
     }
 
     /**

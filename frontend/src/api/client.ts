@@ -62,12 +62,23 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
+/**
+ * Client errors carry messages meant for the user. So does 502, which the API returns
+ * on purpose when the payment provider fails before charging. Other 5xx messages are
+ * unexpected errors and aren't shown.
+ */
+function showsServerMessage(status: number): boolean {
+  return status < 500 || status === 502;
+}
+
 function errorFrom(status: number, body: unknown): ApiError {
   if (typeof body === 'object' && body !== null) {
     const { message, errors } = body as { message?: unknown; errors?: unknown };
 
     return new ApiError(
-      typeof message === 'string' && message !== '' && status < 500 ? message : GENERIC_ERROR,
+      typeof message === 'string' && message !== '' && showsServerMessage(status)
+        ? message
+        : GENERIC_ERROR,
       status,
       typeof errors === 'object' && errors !== null ? (errors as ValidationErrors) : {},
     );

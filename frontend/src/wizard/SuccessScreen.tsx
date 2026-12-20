@@ -19,18 +19,32 @@ export function SuccessScreen({ cardId, campaign, donation, onRestart }: Success
     getCard(cardId, { includeDonation: true, signal }),
   );
   const paid = card.data?.donation ?? donation;
+  // The connection to the payment provider dropped before it confirmed the charge.
+  // The server settles it from the provider's record and sends the card then.
+  const confirming = paid.status === 'pending';
+  const recipient = card.data ? (
+    <>
+      <strong>{card.data.recipient_name}</strong> at {card.data.recipient_email}
+    </>
+  ) : (
+    'the recipient'
+  );
 
   return (
     <StepLayout
-      title="Thank you! Your card is on its way"
+      title={
+        confirming
+          ? 'Thank you! We’re confirming your payment'
+          : 'Thank you! Your card is on its way'
+      }
       description={
-        card.data ? (
+        confirming ? (
           <>
-            We’ve emailed your card to <strong>{card.data.recipient_name}</strong> at{' '}
-            {card.data.recipient_email}.
+            Your payment is taking a little longer to confirm. You don’t need to pay again: we’ll
+            email your card to {recipient} as soon as it’s through.
           </>
         ) : (
-          'We’ve emailed your card.'
+          <>We’re emailing your card to {recipient}.</>
         )
       }
       actions={<Button variant="primary" onPress={onRestart} label="Send another card" />}
@@ -60,11 +74,11 @@ export function SuccessScreen({ cardId, campaign, donation, onRestart }: Success
           <dd>{formatMoney(paid.tip_amount)}</dd>
         </div>
         <div className={styles.total}>
-          <dt>Total paid</dt>
+          <dt>{confirming ? 'Total' : 'Total paid'}</dt>
           <dd>{formatMoney(paid.total)}</dd>
         </div>
       </dl>
-      <p className={styles.note}>A receipt has been sent to {paid.donor_email}.</p>
+      <p className={styles.note}>Save or print this page as a record of your donation.</p>
     </StepLayout>
   );
 }
