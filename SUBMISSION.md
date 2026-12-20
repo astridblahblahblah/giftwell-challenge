@@ -38,6 +38,13 @@ What did you change for each ticket, and why?
 
 ### Ticket 3 (stretch): "Let recipients view their card online."
 
+- **Unguessable link, not the card id.** Card ids are sequential and `GET /api/cards/{id}` returns the recipient's email, so ids can't go in a link meant to be shared. Each card gets a random 40-character `share_token` (backfilled for existing cards by the migration) and it's kept out of the id-based endpoints.
+- **Public endpoint** `GET /api/shared-cards/{token}` returns only what the card shows (names, design, message, sent date, campaign), only for paid cards, and is rate limited.
+- **Email:** a "View your card online" button (and the link in the text version), built from `FRONTEND_URL`.
+- **Page:** `/cards/{token}` shows the card and campaign, with a "Send your own card" button. One page didn't seem worth a router; `App` checks the path, and nginx already falls back to `index.html`.
+- **Fixed on the way:** the HTML email rendered the sender's message as raw HTML, so a sender could put links or markup into someone else's inbox. It's now escaped.
+- **Tests:** `SharedCardTest.php` (8), `SharedCardPage.test.tsx` (3). Checked in the browser by clicking the link in a rendered card email.
+
 ## 2. Assumptions
 
 Where you'd normally have asked for a product decision or feedback, what did you assume, and why?
@@ -48,6 +55,8 @@ Where you'd normally have asked for a product decision or feedback, what did you
 - **Stripe is the source of truth for whether someone paid.** When we can't tell at checkout, the donor is told it's being confirmed and the webhook settles it. A late card is better than a second charge.
 - **48 hours of email retries is enough.** After that the job fails and shows up in `failed_jobs`. I'd want an alert on that in production.
 - **Historical "charged, no record" cases are out of scope for code.** They predate the `donation_id` metadata, so the webhook can't match them automatically. It logs them as errors. A one-off reconciliation (search Stripe for succeeded intents whose card has no paid donation) is listed under "more time". Like ticket 1, what to do for those donors is product and support's call.
+
+- **Anyone with a card link can see the card** (ticket 3). Campaigns want to share them, so there's no login; the link shows only what the recipient chooses to share by forwarding it. The donation amount isn't shown: what someone gave is the donor's business.
 
 ## 3. Trade-offs and alternatives considered
 
@@ -61,6 +70,9 @@ What else did you consider? Why did you choose this approach?
 - **Marking the donation paid and returning success on a dropped connection:** optimistic, but we'd be telling donors they paid when we don't know. Pending plus webhook is honest and still recovers automatically.
 - **`Mail::queue` on the mailable instead of a job:** simpler, but `sent_at` would still be set before sending, and there's no single place for the retry window and the "send once" check.
 - **A scheduled sweep for stuck pending donations** as well as the webhook: worth adding, but there's no scheduler running in this setup. Noted below.
+
+- **Ticket 3 link built on a random token rather than a signed URL:** signed URLs need no new column, but they're long, and can't be revoked or regenerated without changing the app key. A stored token can be rotated per card later.
+- **Stacked PRs:** tickets 2 and 3 target the previous ticket's branch so each diff shows one ticket. Ticket 3 doesn't depend on 1 or 2, but it touches the same model annotations, and stacking avoided a merge conflict.
 
 ## 4. What you'd do with more time
 
@@ -78,10 +90,42 @@ What else did you consider? Why did you choose this approach?
 - **The campaign list is slow** (about 2 seconds in the browser): `total_raised` loads every donation for every campaign. It should be one aggregate query, counting only paid donations.
 - **Donor receipt email.** The app promised a receipt in three places but never sent one; ticket 2 removes those promises. Sending a real receipt (queued, like the card) needs product, and possibly legal, input first: in Australia, a tax-deductible receipt has rules about who issues it (the charity or Giftwell), what it must show (ABN, that it's a gift), and how the tip is treated.
 
+- **Ticket 3 follow-ups:** revoke or regenerate a card link, social preview (Open Graph) tags for shared links, and lock down the id-based card endpoints (see 6).
+
 ## 5. If you could choose the next project for this codebase, what would it be, and why?
 
+**A support and operations console, behind staff login.**
+
+- Every ticket here ended with "support needs to do something we have no tool for": refund duplicate charges, find donors charged without a record, resend a card that never arrived, correct a recipient's email. Today all of that is an engineer running queries or artisan commands.
+- A small internal console (look up a donation or card, see Stripe's record next to ours, resend a card, flag for refund) turns those into support tasks and frees engineering time. It's also where alerting (failed card emails, unmatched charges) can surface.
+- It forces the missing piece the app needs anyway: authentication. Staff login is the prerequisite for locking down the card endpoints that are open today.
+- The alternative I weighed was a payments-integrity project (money in cents, a reconciliation job, alerts). I'd fold the reconciliation view into the console and treat cents as the tech debt below.
+
 ## 6. What's one significant piece of tech debt you'd address in the short term, and why?
+
+**Money is stored and calculated as floats.**
+
+- Amounts are `double` columns, cast to `float`, computed in the browser and turned into cents with `(int) ($total * 100)`, which truncates: a $19.99 total is charged as $19.98. The server also trusts the client's `total` instead of computing amount + tip itself.
+- It's short-term because it touches every payment, makes our records disagree with Stripe's by a cent (which makes reconciliation, the thing tickets 1 and 2 depend on, harder), and gets more expensive to fix as data grows.
+- Fix: integer cents columns (a migration that converts existing values with rounding), server-side total calculation and validation, and a money value object instead of floats.
+
+**Not tech debt, but more urgent:** the card API is open by sequential id. `GET /api/cards/{id}` returns the recipient's email and message, and `PATCH /api/cards/{id}` saves `$request->all()` into a model with `$guarded = []`, so anyone can enumerate recipient emails, rewrite a card after payment (including where it's sent), or set `donation_id` and `sent_at`. I'd treat that as a security fix to do immediately: only update validated fields, refuse changes once a card is paid, and stop exposing cards by id.
 
 ## 7. How you used AI
 
 Where did it help? Where did you override it or correct it? (Put your prompts or session exports in `PROMPTS.md`.)
+
+I used Claude Code throughout, as a pair: it read the code, wrote the tests and fixes, and ran the checks; I set the direction and made the product calls. My prompts are in `PROMPTS.md`, and a full session export is available on request.
+
+**Where it helped**
+- Reading the codebase quickly and finding the root causes, including ones the tickets didn't mention (the open card endpoints, the raw-HTML email, cent truncation, the receipt that was never sent).
+- Writing reproduction tests first, so each fix was proven against a failing test.
+- End-to-end checks in a real browser (double clicks, declines, dropped connections, an SMTP outage, signed webhooks) and running CI locally in Docker when GitHub Actions wouldn't start.
+
+**Where I steered or corrected it**
+- **Tests before fixes:** I asked for an assessment of test coverage and reproductions of both tickets before any fix.
+- **Side effects before building:** I asked whether ticket 1 would affect existing pending payments, which surfaced that the current code never writes `pending` and that production already holds duplicates (so no database unique index yet).
+- **Comms:** I asked for a note to product and support explaining that the fix covers new charges only, so refunds stay their decision.
+- **Scope calls:** "Give again" moved to improvements once it was clear it meant re-entering the greeting card, not payment details. The false receipt wording was fixed in ticket 2, with the real receipt email as a follow-up. The manual resend became a future item, with self-serve for support as the goal.
+- **Review and process:** I chose stacked PRs for cleaner review, asked for browser checks and screenshots on the PRs, and time-boxed ticket 3 and the CI investigation.
+- **Its mistakes I caught or it corrected:** a broken shell comparison when verifying the history rewrite (re-run properly before relying on it), a test helper that hung waiting for input, and stale PHPStan baseline entries that needed removing rather than adding to.
