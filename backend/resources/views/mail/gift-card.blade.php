@@ -24,8 +24,12 @@
                         </p>
 
                         <div style="margin:0 0 24px; padding:20px 24px; background-color:#fafaf9; border-left:4px solid {{ $palette['background'] }}; border-radius:8px; font-size:16px; line-height:1.6;">
-                            {!! nl2br($card->message) !!}
+                            {!! nl2br(e($card->message)) !!}
                         </div>
+
+                        <p style="margin:0 0 32px; text-align:center;">
+                            <a href="{{ $card->shareUrl() }}" style="display:inline-block; padding:12px 24px; background-color:{{ $palette['background'] }}; color:{{ $palette['ink'] }}; border-radius:999px; font-size:16px; font-weight:600; text-decoration:none;">View your card online</a>
+                        </p>
 
                         <p style="margin:0 0 4px; font-size:14px; color:#52525b;">About the campaign</p>
                         <p style="margin:0 0 4px; font-size:16px; font-weight:600;">{{ $campaign->title }}</p>
